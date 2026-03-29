@@ -1,0 +1,924 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Winza Bingo - ካርቴላ ምረጥ</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    background: linear-gradient(135deg, #0a2f2f 0%, #062022 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    padding: 15px;
+    color: #fff;
+  }
+
+  .container {
+    max-width: 650px;
+    margin: 0 auto;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, #ffd966, #ff8c42);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .user-bar {
+    background: #1e3a3a;
+    border-radius: 50px;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .user-info {
+    display: flex;
+    gap: 15px;
+    font-size: 0.85rem;
+  }
+
+  .user-info span {
+    color: #ffd966;
+    font-weight: bold;
+  }
+
+  .logout-btn {
+    background: #c0392b;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: none;
+    color: white;
+  }
+
+  .balance-card {
+    background: linear-gradient(145deg, #1a4a4a, #0e3535);
+    border-radius: 20px;
+    padding: 15px;
+    text-align: center;
+    margin-bottom: 20px;
+    border: 1px solid #ffb34766;
+  }
+
+  .balance-label {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .balance-amount {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #ffd966;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: #0f2f2f;
+    border-radius: 15px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #ffb34744;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ffd966;
+  }
+
+  .status-box {
+    background: #0f2f2f;
+    border-radius: 15px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .number-grid {
+    background: #0a2329;
+    border-radius: 20px;
+    padding: 12px;
+    margin-bottom: 20px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .grid-numbers {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+  }
+
+  .num-cell {
+    background: #1f4e58;
+    text-align: center;
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.1s;
+    position: relative;
+  }
+
+  .num-cell.selected {
+    background: #00b894;
+    color: white;
+    box-shadow: 0 0 8px gold;
+  }
+
+  .num-cell.taken {
+    background: #c0392b;
+    color: white;
+    cursor: not-allowed;
+    opacity: 0.8;
+  }
+
+  .num-cell.taken::after {
+    content: "🔴";
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    font-size: 10px;
+  }
+
+  .cartela-container {
+    background: #faf3e0;
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+
+  .bingo-letters {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .bingo-letters div {
+    background: #f7d44a;
+    padding: 8px;
+    border-radius: 30px;
+    margin: 0 3px;
+    color: #1e3a3a;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+
+  .cartela-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .cartela-cell {
+    background: #2c5e66;
+    color: white;
+    text-align: center;
+    padding: 12px 4px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+
+  .cartela-cell.free {
+    background: #f4c542;
+    color: #1f2a2a;
+  }
+
+  .cartela-cell.marked {
+    background: #27ae60;
+    text-decoration: line-through;
+  }
+
+  .join-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(95deg, #ff9800, #f57c00);
+    border: none;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .join-btn:active {
+    transform: scale(0.97);
+  }
+
+  .login-form {
+    background: rgba(30, 58, 58, 0.95);
+    border-radius: 20px;
+    padding: 25px;
+    backdrop-filter: blur(10px);
+  }
+
+  .login-form input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #2e555b;
+    color: white;
+  }
+
+  .login-form input::placeholder {
+    color: #bdd4cf;
+  }
+
+  .login-form button {
+    width: 100%;
+    padding: 12px;
+    background: #ff9800;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .admin-panel {
+    background: #1a1a2e;
+    border-radius: 20px;
+    padding: 15px;
+    margin-top: 20px;
+    display: none;
+    border: 2px solid #ff9800;
+  }
+
+  .admin-input {
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+    margin: 5px;
+    width: calc(50% - 10px);
+  }
+
+  .admin-btn {
+    padding: 8px 15px;
+    background: #ff9800;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .fake-players-count {
+    font-size: 0.7rem;
+    text-align: center;
+    margin-top: 10px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎮 WINZA BINGO PRO</h1>
+  </div>
+
+  <!-- User Bar -->
+  <div id="userBar" class="user-bar" style="display:none;">
+    <div class="user-info">
+      <span>👤 <span id="userName"></span></span>
+      <span>📞 <span id="userPhone"></span></span>
+    </div>
+    <button onclick="logout()" class="logout-btn">🚪 ውጣ</button>
+  </div>
+
+  <!-- Balance Card -->
+  <div id="balanceCard" style="display:none;" class="balance-card">
+    <div class="balance-label">💰 ቀሪ ሂሳብ</div>
+    <div class="balance-amount" id="balanceAmount">0</div>
+    <div style="font-size:0.7rem;">ብር</div>
+  </div>
+
+  <!-- WALLET & STAKE -->
+  <div id="gameStats" style="display:none;" class="stats-row">
+    <div class="stat-box">
+      <div class="stat-label">WALLET</div>
+      <div class="stat-value" id="walletAmount">0.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">STAKE</div>
+      <div class="stat-value" id="stakeAmount">10.00</div>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div id="statusBox" style="display:none;" class="status-box">
+    <span id="statusText">STATUS WAITING</span>
+  </div>
+
+  <!-- Number Grid 1-200 (Cartela IDs) -->
+  <div id="numberGridDiv" style="display:none;">
+    <div class="number-grid">
+      <div class="grid-numbers" id="numberGrid"></div>
+    </div>
+  </div>
+
+  <!-- Bingo Cartela Display -->
+  <div id="cartelaDiv" style="display:none;" class="cartela-container">
+    <div class="bingo-letters">
+      <div>B</div><div>I</div><div>N</div><div>G</div><div>O</div>
+    </div>
+    <div id="cartelaGrid" class="cartela-grid"></div>
+  </div>
+
+  <!-- Join Button -->
+  <button id="joinBtn" class="join-btn" style="display:none;" onclick="takeCartela()">🎮 TAKE CARTELA (10 ብር)</button>
+
+  <!-- Fake Players Info -->
+  <div id="fakeInfo" class="fake-players-count" style="display:none;">👥 ንቁ ተጫዋቾች: <span id="activePlayersCount">0</span></div>
+
+  <!-- Login Form -->
+  <div id="loginForm" class="login-form">
+    <div style="font-size:1.2rem; margin-bottom:15px; text-align:center;">🔐 መግቢያ / ምዝገባ</div>
+    <div id="loginAlert"></div>
+    <input type="tel" id="phoneNumber" placeholder="ስልክ ቁጥር (ለምሳሌ: 0912345678)">
+    <input type="text" id="fullName" placeholder="ሙሉ ስም (አዲስ ተጠቃሚ)">
+    <button onclick="registerOrLogin()">✅ ይግቡ / ይመዝገቡ</button>
+    <div style="text-align:center; margin-top:10px; font-size:0.7rem; opacity:0.7;">
+      ⚡ አዲስ ተጠቃሚ 50 ብር ቦነስ ያገኛል
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel" class="admin-panel">
+    <h4>🔧 አድሚን ፓነል</h4>
+    <input type="tel" id="adminPhone" placeholder="ስልክ ቁጥር" class="admin-input">
+    <input type="number" id="adminAmount" placeholder="ገንዘብ" class="admin-input">
+    <button onclick="adminAddMoney()" class="admin-btn">➕ ጨምር</button>
+    <button onclick="closeAdminPanel()" class="admin-btn" style="background:#c0392b;">❌ ዝጋ</button>
+  </div>
+</div>
+
+<script>
+  // ==================== የውሂብ ጎታ ====================
+  let users = [];
+  let currentUser = null;
+  let selectedCartelaId = null;
+  let allCartelas = [];
+  let currentCartela = null;
+  let markedStatus = [];
+  
+  // የተያዙ ካርቴላዎች (በማንኛውም ተጫዋች)
+  let takenCartelas = new Set();
+  
+  // Fake Players
+  let fakePlayers = [];
+  let fakeInterval = null;
+
+  const ADMIN_PASSWORD = "fuadiran2129";
+  const STORAGE_USERS_KEY = "winza_users_v4";
+  const STORAGE_SESSION_KEY = "winza_current_session";
+  const STORAGE_TAKEN_KEY = "winza_taken_cartelas";
+
+  // ==================== ካርቴላ ማመንጨት ====================
+  function generateCartela() {
+    let colB = [], colI = [], colN = [], colG = [], colO = [];
+    
+    while(colB.length < 5) { let n = Math.floor(Math.random()*15)+1; if(!colB.includes(n)) colB.push(n); }
+    while(colI.length < 5) { let n = Math.floor(Math.random()*15)+16; if(!colI.includes(n)) colI.push(n); }
+    while(colN.length < 5) { let n = Math.floor(Math.random()*15)+31; if(!colN.includes(n)) colN.push(n); }
+    while(colG.length < 5) { let n = Math.floor(Math.random()*15)+46; if(!colG.includes(n)) colG.push(n); }
+    while(colO.length < 5) { let n = Math.floor(Math.random()*15)+61; if(!colO.includes(n)) colO.push(n); }
+    
+    let cartela = [];
+    for(let row = 0; row < 5; row++) {
+      cartela.push([colB[row], colI[row], colN[row], colG[row], colO[row]]);
+    }
+    cartela[2][2] = "FREE";
+    return cartela;
+  }
+
+  function generateAllCartelas(count) {
+    let cartelas = [];
+    for(let i = 0; i <= count; i++) {
+      cartelas.push(generateCartela());
+    }
+    return cartelas;
+  }
+
+  // ==================== Fake Players ====================
+  function generateFakePlayers(count) {
+    let fakes = [];
+    for(let i = 0; i < count; i++) {
+      fakes.push({
+        id: `fake_${i+1}`,
+        name: `Player_${Math.floor(Math.random()*1000)}`,
+        takenCartela: null
+      });
+    }
+    return fakes;
+  }
+
+  function startFakePlayersActivity() {
+    if(fakeInterval) clearInterval(fakeInterval);
+    
+    fakeInterval = setInterval(() => {
+      if(!currentUser) return;
+      
+      // በዘፈቀደ ፌክ ተጫዋች ካርቴላ ይውሰድ
+      const availableCartelas = [];
+      for(let i = 1; i <= 200; i++) {
+        if(!takenCartelas.has(i)) {
+          availableCartelas.push(i);
+        }
+      }
+      
+      if(availableCartelas.length > 0 && fakePlayers.length > 0) {
+        const randomFake = fakePlayers[Math.floor(Math.random() * fakePlayers.length)];
+        const randomCartela = availableCartelas[Math.floor(Math.random() * availableCartelas.length)];
+        
+        if(randomFake.takenCartela === null) {
+          randomFake.takenCartela = randomCartela;
+          takenCartelas.add(randomCartela);
+          saveTakenCartelas();
+          renderNumberGrid();
+          updateStatus(`👤 ${randomFake.name} ካርቴላ #${randomCartela} ወስዷል!`, 2000);
+        }
+      }
+      
+      updateActivePlayersCount();
+    }, 5000); // በየ5 ሰከንድ
+  }
+
+  function updateActivePlayersCount() {
+    const activeFakes = fakePlayers.filter(f => f.takenCartela !== null).length;
+    const realPlayers = users.filter(u => u.currentCartela !== undefined && u.currentCartela !== null).length;
+    document.getElementById("activePlayersCount").innerText = activeFakes + realPlayers + (currentUser && currentUser.currentCartela ? 1 : 0);
+  }
+
+  // ==================== የተጠቃሚ ተግባራት ====================
+  function loadUsers() {
+    const stored = localStorage.getItem(STORAGE_USERS_KEY);
+    if(stored) {
+      users = JSON.parse(stored);
+    } else {
+      users = [];
+    }
+  }
+
+  function saveUsers() {
+    localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+  }
+
+  function loadTakenCartelas() {
+    const stored = localStorage.getItem(STORAGE_TAKEN_KEY);
+    if(stored) {
+      const arr = JSON.parse(stored);
+      takenCartelas = new Set(arr);
+    }
+  }
+
+  function saveTakenCartelas() {
+    localStorage.setItem(STORAGE_TAKEN_KEY, JSON.stringify([...takenCartelas]));
+  }
+
+  function saveSession(phone) {
+    localStorage.setItem(STORAGE_SESSION_KEY, phone);
+  }
+
+  function clearSession() {
+    localStorage.removeItem(STORAGE_SESSION_KEY);
+  }
+
+  function getSavedSession() {
+    return localStorage.getItem(STORAGE_SESSION_KEY);
+  }
+
+  function findUserByPhone(phone) {
+    return users.find(u => u.phone === phone);
+  }
+
+  function registerUser(phone, name) {
+    if(findUserByPhone(phone)) {
+      return { success: false, message: "ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል!" };
+    }
+    const newUser = {
+      phone: phone,
+      name: name,
+      balance: 50,  // አዲስ ተጠቃሚ 50 ብር ቦነስ
+      registeredAt: new Date().toISOString(),
+      lastLogin: new Date().toISOString(),
+      currentCartela: null,
+      markedNumbers: []
+    };
+    users.push(newUser);
+    saveUsers();
+    return { success: true, message: "በሚገባ ተመዝግበዋል! 50 ብር ቦነስ ተጨምሯል!", user: newUser };
+  }
+
+  function loginUser(phone) {
+    const user = findUserByPhone(phone);
+    if(!user) {
+      return { success: false, message: "ይህ ስልክ ቁጥር አልተመዘገበም! እባክዎ ይመዝገቡ." };
+    }
+    user.lastLogin = new Date().toISOString();
+    saveUsers();
+    return { success: true, message: "እንኳን ደህና መጡ!", user: user };
+  }
+
+  function checkPersistentLogin() {
+    const savedPhone = getSavedSession();
+    if(savedPhone) {
+      const user = findUserByPhone(savedPhone);
+      if(user) {
+        currentUser = user;
+        showGameUI();
+        return true;
+      } else {
+        clearSession();
+        return false;
+      }
+    }
+    return false;
+  }
+
+  // ==================== የጨዋታ ተግባራት ====================
+  function registerOrLogin() {
+    const phone = document.getElementById("phoneNumber").value.trim();
+    const name = document.getElementById("fullName").value.trim();
+
+    if(!phone) {
+      alert("እባክዎ ስልክ ቁጥር ያስገቡ!");
+      return;
+    }
+
+    const existingUser = findUserByPhone(phone);
+
+    if(existingUser) {
+      const result = loginUser(phone);
+      if(result.success) {
+        currentUser = result.user;
+        saveSession(phone);
+        showGameUI();
+      } else {
+        alert(result.message);
+      }
+    } else {
+      if(!name) {
+        alert("አዲስ ተጠቃሚ ለመሆን እባክዎ ሙሉ ስምዎን ያስገቡ!");
+        return;
+      }
+      const result = registerUser(phone, name);
+      if(result.success) {
+        currentUser = result.user;
+        saveSession(phone);
+        showGameUI();
+      } else {
+        alert(result.message);
+      }
+    }
+  }
+
+  function showGameUI() {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("userBar").style.display = "flex";
+    document.getElementById("balanceCard").style.display = "block";
+    document.getElementById("gameStats").style.display = "flex";
+    document.getElementById("statusBox").style.display = "block";
+    document.getElementById("numberGridDiv").style.display = "block";
+    document.getElementById("cartelaDiv").style.display = "block";
+    document.getElementById("joinBtn").style.display = "block";
+    document.getElementById("fakeInfo").style.display = "block";
+    
+    document.getElementById("userName").innerText = currentUser.name;
+    document.getElementById("userPhone").innerText = currentUser.phone;
+    document.getElementById("balanceAmount").innerText = currentUser.balance;
+    document.getElementById("walletAmount").innerText = currentUser.balance.toFixed(2);
+    
+    allCartelas = generateAllCartelas(200);
+    renderNumberGrid();
+    
+    // ተጠቃሚው ቀደም ብሎ ካርቴላ ከወሰደ አሳይ
+    if(currentUser.currentCartela) {
+      selectedCartelaId = currentUser.currentCartela;
+      currentCartela = JSON.parse(JSON.stringify(allCartelas[selectedCartelaId]));
+      markedStatus = currentUser.markedNumbers ? currentUser.markedNumbers : [];
+      renderCartela();
+    }
+    
+    updateActivePlayersCount();
+  }
+
+  function renderNumberGrid() {
+    const grid = document.getElementById("numberGrid");
+    grid.innerHTML = "";
+    for(let i = 1; i <= 200; i++) {
+      const cell = document.createElement("div");
+      cell.className = "num-cell";
+      if(takenCartelas.has(i)) {
+        cell.classList.add("taken");
+      }
+      if(currentUser && currentUser.currentCartela === i) {
+        cell.classList.add("selected");
+      }
+      cell.innerText = i;
+      cell.onclick = () => viewCartela(i);
+      grid.appendChild(cell);
+    }
+  }
+
+  function viewCartela(cartelaId) {
+    if(takenCartelas.has(cartelaId) && currentUser.currentCartela !== cartelaId) {
+      updateStatus(`⚠️ ካርቴላ #${cartelaId} በሌላ ተጫዋች ተይዟል!`, 2000);
+      return;
+    }
+    
+    selectedCartelaId = cartelaId;
+    currentCartela = JSON.parse(JSON.stringify(allCartelas[cartelaId]));
+    
+    // ማርክ ሁኔታ አስጀምር
+    markedStatus = [];
+    for(let i = 0; i < 5; i++) {
+      markedStatus.push([false, false, false, false, false]);
+    }
+    markedStatus[2][2] = true;
+    
+    // ተጠቃሚው ቀደም ብሎ ምልክት ያደረገ ካለ
+    if(currentUser.currentCartela === cartelaId && currentUser.markedNumbers) {
+      markedStatus = currentUser.markedNumbers;
+    }
+    
+    renderCartela();
+    updateStatus(`📋 ካርቴላ #${cartelaId} እየተመለከቱ ነው`, 1500);
+  }
+
+  function renderCartela() {
+    const container = document.getElementById("cartelaGrid");
+    container.innerHTML = "";
+    for(let r = 0; r < 5; r++) {
+      for(let c = 0; c < 5; c++) {
+        const val = currentCartela[r][c];
+        const cell = document.createElement("div");
+        cell.className = "cartela-cell";
+        if(val === "FREE") {
+          cell.classList.add("free");
+          cell.innerText = "⭐";
+        } else {
+          cell.innerText = val;
+          cell.onclick = () => markNumber(val, r, c);
+        }
+        if(markedStatus[r] && markedStatus[r][c]) {
+          cell.classList.add("marked");
+        }
+        container.appendChild(cell);
+      }
+    }
+  }
+
+  function markNumber(num, row, col) {
+    if(!currentUser.currentCartela) {
+      updateStatus("⚠️ መጀመሪያ ካርቴላ ይያዙ! (JOIN GAME)", 2000);
+      return;
+    }
+    
+    if(selectedCartelaId !== currentUser.currentCartela) {
+      updateStatus("⚠️ ይህን ካርቴላ አልያዙም! መጀመሪያ TAKE CARTELA ይጫኑ", 2000);
+      return;
+    }
+    
+    if(!markedStatus[row][col]) {
+      markedStatus[row][col] = true;
+      currentUser.markedNumbers = markedStatus;
+      saveUsers();
+      renderCartela();
+      
+      if(checkBingo()) {
+        updateStatus("🎉 ቢንጎ! 50 ብር አሸንፈዋል! 🎉", 5000);
+      } else {
+        updateStatus(`✅ ቁጥር ${num} ምልክት ተደርጓል`, 1000);
+      }
+    }
+  }
+
+  function checkBingo() {
+    // ረድፎችን ፈትሽ
+    for(let r = 0; r < 5; r++) {
+      let complete = true;
+      for(let c = 0; c < 5; c++) {
+        if(!markedStatus[r][c]) { complete = false; break; }
+      }
+      if(complete) {
+        currentUser.balance += 50;
+        saveUsers();
+        document.getElementById("balanceAmount").innerText = currentUser.balance;
+        document.getElementById("walletAmount").innerText = currentUser.balance.toFixed(2);
+        return true;
+      }
+    }
+    // አምዶችን ፈትሽ
+    for(let c = 0; c < 5; c++) {
+      let complete = true;
+      for(let r = 0; r < 5; r++) {
+        if(!markedStatus[r][c]) { complete = false; break; }
+      }
+      if(complete) {
+        currentUser.balance += 50;
+        saveUsers();
+        document.getElementById("balanceAmount").innerText = currentUser.balance;
+        document.getElementById("walletAmount").innerText = currentUser.balance.toFixed(2);
+        return true;
+      }
+    }
+    // ሰያፍ መስመሮች
+    let diag1 = true, diag2 = true;
+    for(let i = 0; i < 5; i++) {
+      if(!markedStatus[i][i]) diag1 = false;
+      if(!markedStatus[i][4-i]) diag2 = false;
+    }
+    if(diag1 || diag2) {
+      currentUser.balance += 50;
+      saveUsers();
+      document.getElementById("balanceAmount").innerText = currentUser.balance;
+      document.getElementById("walletAmount").innerText = currentUser.balance.toFixed(2);
+      return true;
+    }
+    return false;
+  }
+
+  function updateStatus(msg, duration = 3000) {
+    document.getElementById("statusText").innerHTML = msg;
+    setTimeout(() => {
+      if(document.getElementById("statusText").innerHTML === msg) {
+        document.getElementById("statusText").innerHTML = "STATUS WAITING";
+      }
+    }, duration);
+  }
+
+  function takeCartela() {
+    if(!currentUser) return;
+    
+    if(currentUser.currentCartela) {
+      updateStatus("⚠️ ቀድመው ካርቴላ ይዘዋል! አንድ ካርቴላ ብቻ መያዝ ይችላሉ", 2000);
+      return;
+    }
+    
+    if(currentUser.balance < 10) {
+      updateStatus("❌ በቂ ገንዘብ የለዎትም! 10 ብር ያስፈልጋል", 2000);
+      return;
+    }
+    
+    // ክፍት የሆነ ካርቴላ ፈልግ
+    let availableCartela = null;
+    for(let i = 1; i <= 200; i++) {
+      if(!takenCartelas.has(i)) {
+        availableCartela = i;
+        break;
+      }
+    }
+    
+    if(!availableCartela) {
+      updateStatus("❌ ሁሉም ካርቴላዎች ተይዘዋል!", 2000);
+      return;
+    }
+    
+    currentUser.balance -= 10;
+    currentUser.currentCartela = availableCartela;
+    currentUser.markedNumbers = [];
+    takenCartelas.add(availableCartela);
+    saveTakenCartelas();
+    saveUsers();
+    
+    selectedCartelaId = availableCartela;
+    currentCartela = JSON.parse(JSON.stringify(allCartelas[availableCartela]));
+    markedStatus = [];
+    for(let i = 0; i < 5; i++) {
+      markedStatus.push([false, false, false, false, false]);
+    }
+    markedStatus[2][2] = true;
+    currentUser.markedNumbers = markedStatus;
+    saveUsers();
+    
+    renderCartela();
+    renderNumberGrid();
+    
+    document.getElementById("balanceAmount").innerText = currentUser.balance;
+    document.getElementById("walletAmount").innerText = currentUser.balance.toFixed(2);
+    updateStatus(`✅ ካርቴላ #${availableCartela} ያዙ! ቁጥሮችን መምረጥ ይጀምሩ`, 3000);
+    updateActivePlayersCount();
+  }
+
+  function logout() {
+    if(fakeInterval) clearInterval(fakeInterval);
+    currentUser = null;
+    clearSession();
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("userBar").style.display = "none";
+    document.getElementById("balanceCard").style.display = "none";
+    document.getElementById("gameStats").style.display = "none";
+    document.getElementById("statusBox").style.display = "none";
+    document.getElementById("numberGridDiv").style.display = "none";
+    document.getElementById("cartelaDiv").style.display = "none";
+    document.getElementById("joinBtn").style.display = "none";
+    document.getElementById("fakeInfo").style.display = "none";
+    document.getElementById("phoneNumber").value = "";
+    document.getElementById("fullName").value = "";
+  }
+
+  // ==================== አድሚን ====================
+  function openAdminPanel() {
+    const pwd = prompt("የአድሚን ይለፍ ቃል:");
+    if(pwd === ADMIN_PASSWORD) {
+      document.getElementById("adminPanel").style.display = "block";
+    } else if(pwd) {
+      alert("የይለፍ ቃሉ ተሳስቷል!");
+    }
+  }
+
+  function closeAdminPanel() {
+    document.getElementById("adminPanel").style.display = "none";
+  }
+
+  function adminAddMoney() {
+    const phone = document.getElementById("adminPhone").value.trim();
+    const amount = parseInt(document.getElementById("adminAmount").value);
+    if(!phone || isNaN(amount)) {
+      alert("ትክክለኛ መረጃ ያስገቡ");
+      return;
+    }
+    const user = findUserByPhone(phone);
+    if(user) {
+      user.balance += amount;
+      saveUsers();
+      if(currentUser && currentUser.phone === phone) {
+        currentUser.balance = user.balance;
+        document.getElementById("balanceAmount").innerText = currentUser.balance;
+        document.getElementById("walletAmount").innerText = currentUser.balance.toFixed(2);
+      }
+      alert(`✅ ${amount} ብር ለ ${user.name} ተጨምሯል!`);
+    } else {
+      alert("❌ ተጠቃሚ አልተገኘም!");
+    }
+  }
+
+  // ድብል ክሊክ አድሚን ለመክፈት
+  document.body.ondblclick = () => {
+    openAdminPanel();
+  };
+
+  // ==================== ማስጀመሪያ ====================
+  loadUsers();
+  loadTakenCartelas();
+  allCartelas = generateAllCartelas(200);
+  
+  // Fake Players አመንጭ (100-150)
+  const fakeCount = Math.floor(Math.random() * 50) + 100; // 100-150
+  fakePlayers = generateFakePlayers(fakeCount);
+  
+  // አንዳንድ ፌክ ተጫዋቾች ካርቴላ እንዲይዙ አድርግ
+  for(let i = 0; i < Math.min(30, fakePlayers.length); i++) {
+    const cartelaNum = Math.floor(Math.random() * 200) + 1;
+    if(!takenCartelas.has(cartelaNum)) {
+      fakePlayers[i].takenCartela = cartelaNum;
+      takenCartelas.add(cartelaNum);
+    }
+  }
+  saveTakenCartelas();
+  
+  startFakePlayersActivity();
+  
+  // Persistent Login ማረጋገጫ
+  if(!checkPersistentLogin()) {
+    document.getElementById("loginForm").style.display = "block";
+  }
+</script>
+</body>
+</html>
+```
